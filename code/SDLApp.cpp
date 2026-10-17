@@ -57,7 +57,7 @@ bool SDLApp::createWindow()
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
 	//set window title
-	SDL_WM_SetCaption("CG2013 Workshop 2: Mountains", NULL);
+	SDL_WM_SetCaption("Computer Graphics Workshop 2: Mountains", NULL);
  
 	//create a window
 	if((screensurface = SDL_SetVideoMode(width, height, 32, SDL_HWSURFACE | SDL_GL_DOUBLEBUFFER | SDL_OPENGL | SDL_RESIZABLE)) == NULL)
