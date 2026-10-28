@@ -2,6 +2,10 @@
 #include "ShaderProgram.h"
 #include "geometry.h"
 
+// New modules included for procedural geometry and FPS camera
+#include "ProceduralMesh.h"
+#include "FPSCamera.h"
+
 
 class Workshop2
 {
@@ -37,7 +41,29 @@ private:
 	float cameraLeftRight;
 	float cameraUpDown;
 
+	// FPS Camera System (enhanced from existing approach)
+	FPSCamera fpsCamera;
+	FPSCamera::TreeConfig proceduralTreeConfig;
+
 	Vector3 getTerrainVertex(std::vector<unsigned char> & heightmap, size_t x, size_t y);
 	Vector3 getTerrainNormal(std::vector<unsigned char> & heightmap, size_t x, size_t y);
 	bool loadTerrain();
+
+	// Procedural mesh generation helpers
+	std::vector<Vector3> proceduralPositions;
+	std::vector<Vector3> proceduralNormals;
+
+	// Water rendering setup
+	GLuint waterVAO = 0;
+	GLuint waterVBO = 0;
+	int waterVertexCount = 0;
+
+public:
+	// Public accessors for cleanup functions in SDLApp
+	GLuint getVertexBufferPosition() const { return vertexbufferobject_position; }
+	GLuint getVertexBufferNormal() const { return vertexbufferobject_normal; }
+
+	GLuint& getWaterVBO() { return waterVBO; }
+	GLuint& getWaterVAO() { return waterVAO; }
+	int getWaterVertexCount() const { return waterVertexCount; }
 };

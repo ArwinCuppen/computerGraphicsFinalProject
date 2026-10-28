@@ -1,3 +1,6 @@
+#ifndef GEOMETRY_H
+#define GEOMETRY_H
+
 class Vector2;
 class Vector3;
 class Vector4;
@@ -151,3 +154,5 @@ public:
 private:
 	float e[16];
 };
+
+#endif // GEOMETRY_H

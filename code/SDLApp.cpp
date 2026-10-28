@@ -3,7 +3,9 @@
 
 
 
-SDLApp::SDLApp() : program(inputstate)
+SDLApp::SDLApp()
+	: inputstate(),  // Initialize first
+	  program(inputstate)
 {}
 
 void SDLApp::run()
@@ -75,6 +77,9 @@ bool SDLApp::createWindow()
 
 void SDLApp::cleanUp()
 {
+	// Clean up OpenGL resources before quitting
+	cleanupGLResources();
+
 	SDL_Quit();
 }
 
@@ -113,5 +118,37 @@ void SDLApp::handleEvents(bool & running)
 			width = sdlevent.resize.w;
 			height = sdlevent.resize.h;
 		}
+	}
+}
+
+void SDLApp::cleanupGLResources()
+{
+	// Cleanup OpenGL resources for procedural meshes
+	GLuint posBuffer = program.getVertexBufferPosition();
+	GLuint normBuffer = program.getVertexBufferNormal();
+
+	if (posBuffer != 0) {
+		glBindBuffer(GL_ARRAY_BUFFER, posBuffer);
+		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
+	}
+
+	if (normBuffer != 0) {
+		glBindBuffer(GL_ARRAY_BUFFER, normBuffer);
+		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
+	}
+
+	// Cleanup water VAO/VBO if they exist
+	GLuint& waterVBO = program.getWaterVBO();
+	GLuint& waterVAO = program.getWaterVAO();
+
+	if (waterVBO != 0) {
+		glBindBuffer(GL_ARRAY_BUFFER, waterVBO);
+		glDeleteBuffers(1, &waterVBO);
+		waterVBO = 0;
+	}
+
+	if (waterVAO != 0) {
+		glDeleteVertexArrays(1, &waterVAO);
+		waterVAO = 0;
 	}
 }

@@ -1,4 +1,4 @@
-#include "Teapot.h"
+#include "Workshop2.h"
  
 
 class SDLApp
@@ -20,6 +20,8 @@ private:
 	
 	bool createWindow();
 	void cleanUp();
+
+	void cleanupGLResources();  // Cleanup OpenGL resources before quitting
 
 	void handleEvents(bool & running);
 };
