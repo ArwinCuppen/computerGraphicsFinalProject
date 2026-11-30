@@ -1,5 +1,5 @@
-#ifndef INPUTSTATE_H
-#define INPUTSTATE_H
+#ifndef SHADERPROGRAM_H
+#define SHADERPROGRAM_H
 
 class ShaderProgram
 {

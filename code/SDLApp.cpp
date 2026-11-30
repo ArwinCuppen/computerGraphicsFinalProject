@@ -54,9 +54,15 @@ bool SDLApp::createWindow()
         return false;
     }
 
+	const SDL_VideoInfo* screenInfo = SDL_GetVideoInfo();
 	//window size 
-	width = 1000;
-	height = 800;
+	width = screenInfo->current_w - 10;
+	height = screenInfo->current_h - 10;
+	//set fullscreen windowed mode
+	screensurface = SDL_SetVideoMode(width, height, 32, SDL_HWSURFACE | SDL_GL_DOUBLEBUFFER | SDL_OPENGL | SDL_RESIZABLE);
+
+	// truee full screen mode for settings page.
+	// screensurface = SDL_SetVideoMode(width, height, 32, SDL_HWSURFACE | SDL_GL_DOUBLEBUFFER | SDL_OPENGL | SDL_FULLSCREEN);
 
 	for (int i = 0; i < SDLK_LAST; ++i)
 	{
@@ -87,7 +93,7 @@ bool SDLApp::createWindow()
 	// m to toggle
 	SDL_ShowCursor(SDL_DISABLE);
 	SDL_WM_GrabInput(SDL_GRAB_ON);
-	SDL_WarpMouse(width / 2. height /2); //for mouse in middle of screen
+	SDL_WarpMouse(width / 2, height /2); //for mouse in middle of screen
 
 	return true;
 }
@@ -98,7 +104,7 @@ void SDLApp::cleanUp()
 	SDL_WM_GrabInput(SDL_GRAB_OFF);
     SDL_ShowCursor(SDL_ENABLE);
 	// Clean up OpenGL resources before quitting
-	cleanupGLResources();
+	// cleanupGLResources();
 
 	SDL_Quit();
 }
@@ -119,6 +125,24 @@ void SDLApp::handleEvents(bool & running)
 		{
 			running = false;
 		}
+		else if (sdlevent.type == SDL_ACTIVEEVENT)
+     	{
+			if (sdlevent.active.gain == 1 && mouseGrabbed)
+			{
+				SDL_ShowCursor(SDL_DISABLE);
+				SDL_WM_GrabInput(SDL_GRAB_ON);
+				SDL_WarpMouse(width / 2, height / 2);
+         	}
+     	}
+     	else if (sdlevent.type == SDL_MOUSEBUTTONDOWN)
+     	{
+        	if (mouseGrabbed)
+        	{
+				SDL_ShowCursor(SDL_DISABLE);
+				SDL_WM_GrabInput(SDL_GRAB_ON);
+				SDL_WarpMouse(width / 2, height / 2);
+        	}
+    	}
 		else if (sdlevent.type == SDL_KEYDOWN)
 		{
 			if (sdlevent.key.keysym.sym == SDLK_ESCAPE)
@@ -172,34 +196,34 @@ void SDLApp::handleEvents(bool & running)
 	}
 }
 
-void SDLApp::cleanupGLResources()
-{
-	// Cleanup OpenGL resources for procedural meshes
-	GLuint posBuffer = program.getVertexBufferPosition();
-	GLuint normBuffer = program.getVertexBufferNormal();
+// void SDLApp::cleanupGLResources()
+// {
+// 	// Cleanup OpenGL resources for procedural meshes
+// 	GLuint posBuffer = program.getVertexBufferPosition();
+// 	GLuint normBuffer = program.getVertexBufferNormal();
 
-	if (posBuffer != 0) {
-		glBindBuffer(GL_ARRAY_BUFFER, posBuffer);
-		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
-	}
+// 	if (posBuffer != 0) {
+// 		glBindBuffer(GL_ARRAY_BUFFER, posBuffer);
+// 		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
+// 	}
 
-	if (normBuffer != 0) {
-		glBindBuffer(GL_ARRAY_BUFFER, normBuffer);
-		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
-	}
+// 	if (normBuffer != 0) {
+// 		glBindBuffer(GL_ARRAY_BUFFER, normBuffer);
+// 		glBufferData(GL_ARRAY_BUFFER, 0, nullptr, GL_DYNAMIC_DRAW);
+// 	}
 
-	// Cleanup water VAO/VBO if they exist
-	// GLuint& waterVBO = program.getWaterVBO();
-	// GLuint& waterVAO = program.getWaterVAO();
+// 	// Cleanup water VAO/VBO if they exist
+// 	// GLuint& waterVBO = program.getWaterVBO();
+// 	// GLuint& waterVAO = program.getWaterVAO();
 
-	// if (waterVBO != 0) {
-	// 	glBindBuffer(GL_ARRAY_BUFFER, waterVBO);
-	// 	glDeleteBuffers(1, &waterVBO);
-	// 	waterVBO = 0;
-	// }
+// 	// if (waterVBO != 0) {
+// 	// 	glBindBuffer(GL_ARRAY_BUFFER, waterVBO);
+// 	// 	glDeleteBuffers(1, &waterVBO);
+// 	// 	waterVBO = 0;
+// 	// }
 
-	// if (waterVAO != 0) {
-	// 	glDeleteVertexArrays(1, &waterVAO);
-	// 	waterVAO = 0;
-	// }
-}
+// 	// if (waterVAO != 0) {
+// 	// 	glDeleteVertexArrays(1, &waterVAO);
+// 	// 	waterVAO = 0;
+// 	// }
+// }

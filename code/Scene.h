@@ -4,6 +4,7 @@
 #include "InputState.h"
 #include "ShaderProgram.h"
 #include "geometry.h"
+#include "mesh.h"
 
 // New modules included for procedural geometry and FPS camera
 //#include "ProceduralMesh.h"
@@ -45,7 +46,7 @@ private:
 	// sun state & buffer
 	Vector3 sunPosition;
     Vector3 sunIntensity;
-    GLuint sunVBO;
+    //GLuint sunVBO;
 	float sunAngle;
 	
 
@@ -59,7 +60,7 @@ private:
 	float getTerrainHeightAt(float worldX, float worldY) const;
     void rebuildTerrainBuffers();
 	bool loadTerrain();
-	void initSunMesh();
+	// void initSunMesh();
 
 	// // Procedural mesh generation helpers
 	// std::vector<Vector3> proceduralPositions;
@@ -70,10 +71,15 @@ private:
 	// GLuint waterVBO = 0;
 	// int waterVertexCount = 0;
 
+
+	Mesh sunMesh;
+	Mesh testBox;
+	Mesh testCylinder;
+
 public:
 	// Public accessors for cleanup functions in SDLApp
-	GLuint getVertexBufferPosition() const { return vertexbufferobject_position; }
-	GLuint getVertexBufferNormal() const { return vertexbufferobject_normal; }
+	// GLuint getVertexBufferPosition() const { return vertexbufferobject_position; }
+	// GLuint getVertexBufferNormal() const { return vertexbufferobject_normal; }
 
 	// GLuint& getWaterVBO() { return waterVBO; }
 	// GLuint& getWaterVAO() { return waterVAO; }

@@ -23,7 +23,7 @@ private:
 	bool createWindow();
 	void cleanUp();
 
-	void cleanupGLResources();  // Cleanup OpenGL resources before quitting
+	// void cleanupGLResources();  // Cleanup OpenGL resources before quitting
 	void handleEvents(bool & running);
 };
 

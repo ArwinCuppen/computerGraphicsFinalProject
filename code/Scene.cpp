@@ -11,12 +11,11 @@ Scene::Scene(InputState & inputstate)
 	width(800),
 	height(600),
 	cameraYaw(0.0f),
-	cameraPitch(-0.15f),
+	cameraPitch(-0.1f),
 	eyeHeight(6.0f),
 	vertexbufferobject_position(0),
 	vertexbufferobject_normal(0),
 	heightMultiplier(0.0f), // 0.0f = flat grass to start; press '+' for mountains
-	sunVBO(0),
     sunAngle(0.35f),
 	wireframeMode(false)
 {}
@@ -44,7 +43,7 @@ bool Scene::initialize()
 	// Set initial viewpoint position 
 	viewpoint = Vector3(-120.0f, 0.0f, eyeHeight);  // Y locked to ground level
 	cameraYaw = 0.0f;
-	cameraPitch = 10.0f;
+	cameraPitch = -0.1f;
 	Vector3 forward(
 		cos(cameraPitch) * cos(cameraYaw),
 		cos(cameraPitch) * sin(cameraYaw),
@@ -54,7 +53,14 @@ bool Scene::initialize()
 	viewtarget = viewpoint + forward;
 	sunPosition = Vector3(250.0f, 200.0f, 180.0f);
 	sunIntensity = Vector3(1.0f, 0.98f, 0.9f);
-	initSunMesh();
+	// initSunMesh();
+
+    //send to mesh.cpp
+    sunMesh = Mesh::createBox(36.0f, 36.0f, 36.0f, Vector3(1.0f, 0.95f, 0.65f));
+    sunMesh.setUnlit(true);
+
+    testBox = Mesh::createBox(20.0f, 20.0f, 25.0f, Vector3(0.75f, 0.75f, 0.78f));
+    testCylinder = Mesh::createCylinder(10.0f, 35.0f, 24, Vector3(0.75f, 0.75f, 0.78f));
 
 	return true;
 }
@@ -107,7 +113,7 @@ void Scene::update(int width, int height, double deltatime)
         rebuildTerrainBuffers();
 
     // --- 1. FPS Camera Look (Mouse + Q/E keys) ---
-    float mouseSensitivity = 0.008f;
+    float mouseSensitivity = 0.002f;
     cameraYaw += inputstate.mouseDX * mouseSensitivity;
     cameraPitch += inputstate.mouseDY * mouseSensitivity;
 
@@ -213,7 +219,7 @@ void Scene::render()
     glUniform3f(glGetUniformLocation(prog, "camera_position"), viewpoint.x(), viewpoint.y(), viewpoint.z());
     glUniform3f(glGetUniformLocation(prog, "light_position"), sunPosition.x(), sunPosition.y(), sunPosition.z());
     glUniform3f(glGetUniformLocation(prog, "light_intensity"), sunIntensity.x(), sunIntensity.y(), sunIntensity.z());
-    glUniform3f(glGetUniformLocation(prog, "sun_position"), sunPosition.x(), sunPosition.y(), sunPosition.z());
+    //glUniform3f(glGetUniformLocation(prog, "sun_position"), sunPosition.x(), sunPosition.y(), sunPosition.z());
 
 
     if (wireframeMode)
@@ -222,29 +228,33 @@ void Scene::render()
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     // 1. Draw Terrain
-    glUniform1i(glGetUniformLocation(prog, "is_sun"), 0);
+    // glUniform1i(glGetUniformLocation(prog, "is_sun"), 0);
+glUniform3f(glGetUniformLocation(prog, "model_offset"), 0.0f, 0.0f, 0.0f);
+	glUniform3f(glGetUniformLocation(prog, "object_color"), 0.22f, 0.58f, 0.18f);
+	glUniform1i(glGetUniformLocation(prog, "is_unlit"), 0);
 
-    glBindBuffer(GL_ARRAY_BUFFER, vertexbufferobject_position);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, vertexbufferobject_position);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
-    glBindBuffer(GL_ARRAY_BUFFER, vertexbufferobject_normal);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, vertexbufferobject_normal);
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
-    glDrawArrays(GL_TRIANGLES, 0, 512 * 512 * 6);
+	glDrawArrays(GL_TRIANGLES, 0, 512 * 512 * 6);
 
-    // 2. Draw Sun
-    glUniform1i(glGetUniformLocation(prog, "is_sun"), 1);
+	// 2. Draw Box, Cylinder, and Sun
+	testBox.setPosition(Vector3(-40.0f, -25.0f, getTerrainHeightAt(-40.0f, -25.0f)));
+	testBox.draw(prog);
 
-    glBindBuffer(GL_ARRAY_BUFFER, sunVBO);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
-    glDisableVertexAttribArray(1);
+	testCylinder.setPosition(Vector3(-40.0f, 25.0f, getTerrainHeightAt(-40.0f, 25.0f)));
+	testCylinder.draw(prog);
 
-    glDrawArrays(GL_TRIANGLES, 0, 36);
+	sunMesh.setPosition(sunPosition);
+	sunMesh.draw(prog);
 
-    glDisableVertexAttribArray(0);
+	glDisableVertexAttribArray(0);
+	glDisableVertexAttribArray(1);
 }
 
 float Scene::getTerrainHeightAt(float worldX, float worldY) const
@@ -353,39 +363,40 @@ bool Scene::loadTerrain()
     return true;
 }
 
+// MOVED TO MESH.CPP
 
 //work in progress change later to a circle.
-void Scene::initSunMesh()
-{
-    float s = 18.0f;
-    // Vector3 c = sunPosition;
+// void Scene::initSunMesh()
+// {
+//     float s = 18.0f;
+//     // Vector3 c = sunPosition;
 
-    // 36 vertices forming a cube around sunPosition
-    Vector3 v[8] = {
-        Vector3(-s, -s, -s),
-        Vector3(s, -s, -s),
-        Vector3(s, s, -s),
-        Vector3(-s, s, -s),
-        Vector3(-s, -s, s),
-        Vector3(s, -s, s),
-        Vector3(s, s, s),
-        Vector3(-s, s, s),
-    };
+//     // 36 vertices forming a cube around sunPosition
+//     Vector3 v[8] = {
+//         Vector3(-s, -s, -s),
+//         Vector3(s, -s, -s),
+//         Vector3(s, s, -s),
+//         Vector3(-s, s, -s),
+//         Vector3(-s, -s, s),
+//         Vector3(s, -s, s),
+//         Vector3(s, s, s),
+//         Vector3(-s, s, s),
+//     };
 
-    int idx[36] = {
-        0,1,2, 2,3,0, // bottom
-        4,5,6, 6,7,4, // top
-        0,1,5, 5,4,0, // front
-        2,3,7, 7,6,2, // back
-        0,3,7, 7,4,0, // left
-        1,2,6, 6,5,1  // right
-    };
+//     int idx[36] = {
+//         0,1,2, 2,3,0, // bottom
+//         4,5,6, 6,7,4, // top
+//         0,1,5, 5,4,0, // front
+//         2,3,7, 7,6,2, // back
+//         0,3,7, 7,4,0, // left
+//         1,2,6, 6,5,1  // right
+//     };
 
-    std::vector<Vector3> sunVerts(36);
-    for (int i = 0; i < 36; ++i)
-        sunVerts[i] = v[idx[i]];
+//     std::vector<Vector3> sunVerts(36);
+//     for (int i = 0; i < 36; ++i)
+//         sunVerts[i] = v[idx[i]];
 
-    glGenBuffers(1, &sunVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, sunVBO);
-    glBufferData(GL_ARRAY_BUFFER, sunVerts.size() * 3 * sizeof(float), &sunVerts[0], GL_STATIC_DRAW);
-}
+//     glGenBuffers(1, &sunVBO);
+//     glBindBuffer(GL_ARRAY_BUFFER, sunVBO);
+//     glBufferData(GL_ARRAY_BUFFER, sunVerts.size() * 3 * sizeof(float), &sunVerts[0], GL_STATIC_DRAW);
+// }

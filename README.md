@@ -18,7 +18,13 @@ Makefile: Build script compiling the core and scene .cpp files into the Workshop
 
 ### TODO:
 - ~~include header guards to scene.h and inputstate and include to inputstate.h~~
-- 
+- stick mouse to middle of screen
+- make a settings page and add screen settings and maybe controlss?
+- add concepts from slides with shading and rendering of images
+- add trees
+- add river
+- add reflection of river
+- add shading to trees and falling leaves? 
 
 
 ## sources: 
