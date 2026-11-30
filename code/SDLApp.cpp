@@ -5,18 +5,28 @@
 
 SDLApp::SDLApp()
 	: inputstate(),  // Initialize first
-	  program(inputstate)
+	  program(inputstate),
+	  screensurface(nullptr),
+	  width(1000),
+	  height(800),
+	  mouseGrabbed(true)
 {}
 
 void SDLApp::run()
 {
 	bool running = true;
 
+	//if doesnt make window stop
 	if (!createWindow())
 		return;
 
-	program.initialize();
+	//if doesnt run clean up
+	if (!program.initialize()) {
+		cleanUp();
+		return;
+	}
 
+	//time tic
 	Uint32 lasttime = SDL_GetTicks();
 	Uint32 newtime;
 
@@ -38,28 +48,29 @@ void SDLApp::run()
 
 bool SDLApp::createWindow()
 {
-	int i;
-
 	//initialize SDL for OpenGL
 	if(SDL_Init(SDL_INIT_VIDEO) < 0)
 	{
         return false;
     }
 
-	width = 800;
-	height = 600;
+	//window size 
+	width = 1000;
+	height = 800;
 
-	for (i = 0; i < SDLK_LAST; ++i)
+	for (int i = 0; i < SDLK_LAST; ++i)
 	{
 		inputstate.keyspress[i] = false;
 		inputstate.keysdown[i] = false;
 	}
+	inputstate.mouseDX = 0;
+	inputstate.mouseDY = 0;
 
 	//set depth buffer to 24 bits for better precision
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
 	//set window title
-	SDL_WM_SetCaption("Computer Graphics Workshop 2: Mountains", NULL);
+	SDL_WM_SetCaption("Computer Graphics Final Project", NULL);
  
 	//create a window
 	if((screensurface = SDL_SetVideoMode(width, height, 32, SDL_HWSURFACE | SDL_GL_DOUBLEBUFFER | SDL_OPENGL | SDL_RESIZABLE)) == NULL)
@@ -72,11 +83,20 @@ bool SDLApp::createWindow()
 		return false;
 	}
 
+	// capture mouse for fps 
+	// m to toggle
+	SDL_ShowCursor(SDL_DISABLE);
+	SDL_WM_GrabInput(SDL_GRAB_ON);
+	SDL_WarpMouse(width / 2. height /2); //for mouse in middle of screen
+
 	return true;
 }
 
 void SDLApp::cleanUp()
 {
+
+	SDL_WM_GrabInput(SDL_GRAB_OFF);
+    SDL_ShowCursor(SDL_ENABLE);
 	// Clean up OpenGL resources before quitting
 	cleanupGLResources();
 
@@ -85,10 +105,12 @@ void SDLApp::cleanUp()
 
 void SDLApp::handleEvents(bool & running)
 {
-	int i;
 	//reset key press events
-	for (i = 0; i < SDLK_LAST; ++i)
+	for (int i = 0; i < SDLK_LAST; ++i)
 		inputstate.keyspress[i] = false;
+
+	inputstate.mouseDX = 0;
+	inputstate.mouseDY = 0;
 
 	SDL_Event sdlevent;
 	while(SDL_PollEvent(&sdlevent))
@@ -103,6 +125,16 @@ void SDLApp::handleEvents(bool & running)
 			{
 				running = false;
 			}
+			else if (sdlevent.key.keysym.sym == SDLK_m)
+			{
+				mouseGrabbed = !mouseGrabbed;
+                SDL_ShowCursor(mouseGrabbed ? SDL_DISABLE : SDL_ENABLE);
+                SDL_WM_GrabInput(mouseGrabbed ? SDL_GRAB_ON : SDL_GRAB_OFF);
+				if (mouseGrabbed) {
+					SDL_WarpMouse(width /2, height / 2);
+				}
+			}
+			
 			else
 			{
 				inputstate.keyspress[sdlevent.key.keysym.sym] = true;
@@ -113,6 +145,25 @@ void SDLApp::handleEvents(bool & running)
 		{
 			inputstate.keysdown[sdlevent.key.keysym.sym] = false;
 		}
+		else if (sdlevent.type == SDL_MOUSEMOTION)
+		{
+			if (mouseGrabbed)
+			{
+				int centerX = width / 2;
+                int centerY = height / 2;
+
+				if (sdlevent.motion.x == centerX && sdlevent.motion.y == centerY)
+                    continue;
+
+                inputstate.mouseDX += sdlevent.motion.x - centerX;
+                inputstate.mouseDY += sdlevent.motion.y - centerY;
+
+                SDL_WarpMouse(centerX, centerY);
+
+			}
+			
+		}
+		
 		else if (sdlevent.type == SDL_VIDEORESIZE)
 		{
 			width = sdlevent.resize.w;
@@ -138,17 +189,17 @@ void SDLApp::cleanupGLResources()
 	}
 
 	// Cleanup water VAO/VBO if they exist
-	GLuint& waterVBO = program.getWaterVBO();
-	GLuint& waterVAO = program.getWaterVAO();
+	// GLuint& waterVBO = program.getWaterVBO();
+	// GLuint& waterVAO = program.getWaterVAO();
 
-	if (waterVBO != 0) {
-		glBindBuffer(GL_ARRAY_BUFFER, waterVBO);
-		glDeleteBuffers(1, &waterVBO);
-		waterVBO = 0;
-	}
+	// if (waterVBO != 0) {
+	// 	glBindBuffer(GL_ARRAY_BUFFER, waterVBO);
+	// 	glDeleteBuffers(1, &waterVBO);
+	// 	waterVBO = 0;
+	// }
 
-	if (waterVAO != 0) {
-		glDeleteVertexArrays(1, &waterVAO);
-		waterVAO = 0;
-	}
+	// if (waterVAO != 0) {
+	// 	glDeleteVertexArrays(1, &waterVAO);
+	// 	waterVAO = 0;
+	// }
 }

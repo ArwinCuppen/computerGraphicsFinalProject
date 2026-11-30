@@ -1,4 +1,6 @@
- 
+#ifndef INPUTSTATE_H
+#define INPUTSTATE_H
+
 class ShaderProgram
 {
 public:	
@@ -15,3 +17,5 @@ private:
 	bool readShaderFile(const std::string & filename, std::string & shader);
 	bool loadShader(const std::string & filename, GLuint & shaderid, GLenum type);
 };
+
+#endif

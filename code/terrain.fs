@@ -1,22 +1,28 @@
 #version 130
 
-// Output color
 out vec4 fragcolor;
 
-// Variables from vertex to fragment shader
-in vec3 _normal; //normal vector
-in vec4 _position; //position vector
+in vec3 _normal;
+in vec4 _position;
+
+uniform vec3 light_position;
+uniform vec3 light_intensity;
+uniform int is_sun;
 
 void main()
 {
-	//simplified lighting model
-    vec4 basecolor = vec4(0.8, 0.2, 0.2, 1.0);
-
-    vec4 snow = vec4(1.0, 1.0, 1.0, 1.0);
-
-    if (_position.z > 80.0) {
-        basecolor = snow;
+    if (is_sun == 1)
+    {
+        fragcolor = vec4(1.0, 0.95, 0.65, 1.0);
+        return;
     }
-    fragcolor = _normal.z*basecolor;
 
+    // Flat grass green with basic directional sun shading ready for later expansion
+    vec3 grassColor = vec3(0.22, 0.58, 0.18);
+    vec3 N = normalize(_normal);
+    vec3 L = normalize(light_position - _position.xyz);
+    float diff = max(dot(N, L), 0.0);
+
+    vec3 lighting = light_intensity * (0.45 + 0.55 * diff);
+    fragcolor = vec4(grassColor * lighting, 1.0);
 }
