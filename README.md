@@ -22,9 +22,11 @@ Makefile: Build script compiling the core and scene .cpp files into the Workshop
 - make a settings page and add screen settings and maybe controlss?
 - add concepts from slides with shading and rendering of images
 - add trees
+    - Make trees different on every generation via a binary tree randomization (got the idea in class)
 - add river
 - add reflection of river
 - add shading to trees and falling leaves? 
+
 
 
 ## sources: 

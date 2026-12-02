@@ -56,8 +56,8 @@ bool SDLApp::createWindow()
 
 	const SDL_VideoInfo* screenInfo = SDL_GetVideoInfo();
 	//window size 
-	width = screenInfo->current_w - 10;
-	height = screenInfo->current_h - 10;
+	width = screenInfo->current_w;
+	height = screenInfo->current_h;
 	//set fullscreen windowed mode
 	screensurface = SDL_SetVideoMode(width, height, 32, SDL_HWSURFACE | SDL_GL_DOUBLEBUFFER | SDL_OPENGL | SDL_RESIZABLE);
 
