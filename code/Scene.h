@@ -23,6 +23,13 @@ public:
 	void render();
 
 private:
+
+	//use this for procedural generation
+	// creating a grid and tile
+	static const int GRID_SIZE = 256;
+    static constexpr float TILE_SIZE = 2.0f; //2x256
+	static constexpr float WATER_LEVEL = 0.25f;
+
 	InputState & inputstate; //inputs
 	int width, height; //windwo
 
@@ -32,34 +39,44 @@ private:
 	float cameraPitch; // links rechts
 	float eyeHeight; //viewpoint
 
-
-
 	//terrain buffers
 	//two buffers to store our vertex data
 	GLuint vertexbufferobject_position;
 	GLuint vertexbufferobject_normal;
-	std::vector<unsigned char> globaal_heightmap; // needed to make the changes in multiplier apply to everywhere
-	float heightMultiplier = 1.0f; //for + and -
+	std::vector<float> heightfield;
+	// std::vector<unsigned char> globaal_heightmap; // needed to make the changes in multiplier apply to everywhere
+	// float heightMultiplier = 1.0f; //for + and -
 	
+	//river buffer
+	GLuint waterVBO;
+	GLsizei waterVertexCount;
 
-
-	// sun state & buffer
+	// sun state & buffer and time
 	Vector3 sunPosition;
     Vector3 sunIntensity;
     //GLuint sunVBO;
 	float sunAngle;
+	float elapsedTime;
 	
-
+	ShaderProgram terrainshader;//terrainshader
+	ShaderProgram watershader;
 	// bool w_was_pressed = false; //for w keypress
 	bool wireframeMode = false;
 	
 	// terrain code
-	Vector3 getTerrainVertex(std::vector<unsigned char> & heightmap, size_t x, size_t y);
-	Vector3 getTerrainNormal(std::vector<unsigned char> & heightmap, size_t x, size_t y);
-	ShaderProgram terrainshader;//terrainshader
-	float getTerrainHeightAt(float worldX, float worldY) const;
-    void rebuildTerrainBuffers();
-	bool loadTerrain();
+	
+
+	Mesh sunMesh;
+	Mesh forestMesh;
+
+	float getRiverCenterY(float worldX) const;
+    float computeProceduralHeight(float worldX, float worldY) const;
+    Vector3 getTerrainVertex(size_t x, size_t y) const;
+    Vector3 getTerrainNormal(size_t x, size_t y) const;
+    float getTerrainHeightAt(float worldX, float worldY) const;
+    void generateRollingHills();
+	void generateRiver();
+    void generateForest();
 	// void initSunMesh();
 
 	// // Procedural mesh generation helpers
@@ -70,11 +87,6 @@ private:
 	// GLuint waterVAO = 0;
 	// GLuint waterVBO = 0;
 	// int waterVertexCount = 0;
-
-
-	Mesh sunMesh;
-	Mesh testBox;
-	Mesh testCylinder;
 
 public:
 	// Public accessors for cleanup functions in SDLApp

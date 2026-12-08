@@ -27,7 +27,8 @@ Makefile: Build script compiling the core and scene .cpp files into the Workshop
 - add reflection of river
 - add shading to trees and falling leaves? 
 
-
+## updates:
+- added blin-Phong specular lighting, 
 
 ## sources: 
 https://www.cosmiclearn.com/opengl/blending.php
