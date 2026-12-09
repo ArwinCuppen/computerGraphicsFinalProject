@@ -12,6 +12,9 @@ struct InputState
 	//keys that are being held down
 	bool keysdown[SDLK_LAST];
 
+	//mouse clicks
+	bool mouseLeftPress;
+    bool mouseLeftDown;
 	//mouse movement
 	int mouseDX;
 	int mouseDY;

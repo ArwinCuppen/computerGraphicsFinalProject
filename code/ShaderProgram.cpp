@@ -1,8 +1,7 @@
 #include "libs.h"
 #include "ShaderProgram.h"
- 
 
-
+/* laad vertex en fragment shader en link programma */
 bool ShaderProgram::loadShaderProgram(const std::string & name)
 {
 	GLint result, size = 0;
@@ -32,17 +31,19 @@ bool ShaderProgram::loadShaderProgram(const std::string & name)
 	return true;
 }
 
+// geef shader programma id terug
 const GLuint & ShaderProgram::getProgram() const
 {
 	return p;
 }
 
+// geef foutmelding terug als laden mislukt
 const std::string & ShaderProgram::getErrorMessage() const
 {
 	return errormsg;
 }
 
-
+/* lees shader bestand in als tekst */
 bool ShaderProgram::readShaderFile(const std::string & filename, std::string & shader)
 {
 	try {
@@ -68,6 +69,7 @@ bool ShaderProgram::readShaderFile(const std::string & filename, std::string & s
 	return true;
 }
 
+// compileer losse glsl shader broncode
 bool ShaderProgram::loadShader(const std::string & filename, GLuint & shaderid, GLenum type)
 {
 	std::string shader;

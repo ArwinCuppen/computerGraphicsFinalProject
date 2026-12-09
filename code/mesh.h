@@ -5,6 +5,16 @@
 #include "geometry.h"
 #include <vector>
 
+/* struct voor blaadjes op de boom */
+struct LeafNode
+{
+    Vector3 position;
+    Vector3 normal;
+    Vector3 color;
+    float size;
+};
+
+/* mesh class voor herbruikbare shapes met vbos */
 class Mesh
 {
 public:
@@ -17,19 +27,20 @@ public:
     void setColor(const Vector3& col) { color = col; }
     void setUnlit(bool unlit) { isUnlit = unlit; }
 
-    //procedural shape builders
+    // procedural shape builders
     static Mesh createBox(float widthX, float depthY, float heightZ, const Vector3& color);
     static Mesh createCylinder(float radius, float height, int segments, const Vector3& color);
     static Mesh createSphere(float radius, int stacks, int slices, const Vector3& color);
 
-   // tree drawinbgs
+    // tree drawings
     static void appendTree(
         std::vector<Vector3>& positions,
         std::vector<Vector3>& normals,
         std::vector<Vector3>& colors,
+        std::vector<LeafNode>& leafNodes,
         const Vector3& rootPos,
         float scale,
-        float seed
+        unsigned int seed
     );
 
 
@@ -41,6 +52,20 @@ private:
     Vector3 position;
     Vector3 color;
     bool isUnlit;
+
+    static void appendBranch(
+        std::vector<Vector3>& positions,
+        std::vector<Vector3>& normals,
+        std::vector<Vector3>& colors,
+        std::vector<LeafNode>& leafNodes,
+        const Vector3& startPos,
+        const Vector3& dir,
+        float length,
+        float radius,
+        int depth,
+        int maxDepth,
+        unsigned int& rngState
+    );
 };
 
-#endif // MESH_H
+#endif /* einde mesh header */
