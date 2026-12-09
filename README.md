@@ -29,6 +29,11 @@ Makefile: Build script compiling the core and scene .cpp files into the Workshop
 
 ## updates:
 - added blin-Phong specular lighting, 
+- added water
+
+### Water
+
+
 
 ## sources: 
 https://www.cosmiclearn.com/opengl/blending.php
